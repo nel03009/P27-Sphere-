@@ -25,6 +25,7 @@ const navByRole: Record<AppRole, NavItem[]> = {
     { label: "Drummers", to: "/drummers" },
     { label: "Analytics", to: "/analytics" },
     { label: "Activity Dashboard", to: "/activity-dashboard" },
+    { label: "Docs", to: "/docs/getting-started" },
     { label: "Settings", to: "/settings" },
     { label: "LMS", to: "/lms" },
   ],
@@ -64,11 +65,7 @@ const navByRole: Record<AppRole, NavItem[]> = {
   ],
 };
 
-interface AppLayoutProps {
-  children?: React.ReactNode;
-}
-
-export function AppLayout({ children }: AppLayoutProps) {
+export function AppLayout() {
   const { role, signOut, user } = useAuth();
   const navItems = role ? navByRole[role] : [];
 
@@ -125,7 +122,7 @@ export function AppLayout({ children }: AppLayoutProps) {
         </div>
       </aside>
 
-      <main className="flex-1 overflow-auto p-8">{children ?? <Outlet />}</main>
+      <main className="flex-1 overflow-auto p-8"><Outlet /></main>
     </div>
   );
 }

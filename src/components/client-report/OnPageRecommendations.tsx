@@ -1,4 +1,5 @@
 import { ExternalLink } from "lucide-react";
+import { ReportSectionEmpty } from "@/components/ReportSectionEmpty";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import type { OnPageRecommendation } from "./types";
@@ -33,7 +34,10 @@ export function OnPageRecommendations({ recommendations }: OnPageRecommendations
         </p>
       </CardHeader>
       <CardContent className="space-y-3">
-        {recommendations.map((rec) => (
+        {recommendations.length === 0 ? (
+          <ReportSectionEmpty message="No on-page recommendations yet for this client." />
+        ) : (
+          recommendations.map((rec) => (
           <div
             key={rec.id}
             className="flex flex-col gap-2 rounded-lg border p-4 sm:flex-row sm:items-start sm:justify-between"
@@ -63,7 +67,8 @@ export function OnPageRecommendations({ recommendations }: OnPageRecommendations
               )}
             </div>
           </div>
-        ))}
+        ))
+        )}
       </CardContent>
     </Card>
   );

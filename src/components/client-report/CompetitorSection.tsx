@@ -1,3 +1,4 @@
+import { ReportSectionEmpty } from "@/components/ReportSectionEmpty";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -26,6 +27,10 @@ export function CompetitorSection({ competitors }: CompetitorSectionProps) {
         </p>
       </CardHeader>
       <CardContent className="space-y-4">
+        {competitors.length === 0 ? (
+          <ReportSectionEmpty message="No competitor benchmarks yet for this client." />
+        ) : (
+          <>
         <div className="grid gap-3 md:hidden">
           {competitors.map((competitor) => (
             <div
@@ -98,6 +103,8 @@ export function CompetitorSection({ competitors }: CompetitorSectionProps) {
             </TableBody>
           </Table>
         </div>
+          </>
+        )}
       </CardContent>
     </Card>
   );

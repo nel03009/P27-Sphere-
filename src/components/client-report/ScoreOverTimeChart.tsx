@@ -7,6 +7,7 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
+import { ReportSectionEmpty } from "@/components/ReportSectionEmpty";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { COLORS } from "./constants";
 import type { ScoreHistoryPoint } from "./types";
@@ -22,6 +23,9 @@ export function ScoreOverTimeChart({ data }: ScoreOverTimeChartProps) {
         <CardTitle className="text-lg">AEO score over time</CardTitle>
       </CardHeader>
       <CardContent>
+        {data.length === 0 ? (
+          <ReportSectionEmpty message="Score history will appear after multiple scans are recorded." />
+        ) : (
         <div className="h-[280px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={data} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
@@ -57,6 +61,7 @@ export function ScoreOverTimeChart({ data }: ScoreOverTimeChartProps) {
             </LineChart>
           </ResponsiveContainer>
         </div>
+        )}
       </CardContent>
     </Card>
   );

@@ -52,6 +52,7 @@ export function getMockClientReport(clientId = DEMO_CLIENT_ID): ClientReportData
   return {
     clientId,
     clientName: "Acme Wellness Co.",
+    hasReportData: true,
     latest,
     previous,
     history: buildHistory(latest.overallScore),

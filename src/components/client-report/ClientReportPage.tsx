@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { format, parseISO } from "date-fns";
 import { ArrowLeft, ExternalLink, TrendingUp } from "lucide-react";
+import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -86,6 +87,17 @@ export function ClientReportPage({ clientId, embedded = false }: ClientReportPag
     );
   }
 
+  if (!data.hasReportData) {
+    return (
+      <div className={embedded ? "space-y-4" : "mx-auto max-w-7xl p-6"}>
+        <EmptyState
+          title="No report data yet"
+          description={`${data.clientName} does not have site report scans yet. Reports appear here after the first AEO scan completes.`}
+        />
+      </div>
+    );
+  }
+
   const { latest, previous, history, drivers, competitors, citations, recommendations, drumming } =
     data;
   const overallDelta = previous ? latest.overallScore - previous.overallScore : 0;
@@ -103,7 +115,7 @@ export function ClientReportPage({ clientId, embedded = false }: ClientReportPag
         </div>
       )}
 
-      <section className="rounded-xl border bg-gradient-to-br from-white to-muted/30 p-6 shadow-sm">
+      <section className="rounded-xl border bg-gradient-to-br from-background to-muted/30 p-6 shadow-sm">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">

@@ -1,4 +1,5 @@
 import { CheckCircle2, XCircle } from "lucide-react";
+import { ReportSectionEmpty } from "@/components/ReportSectionEmpty";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import type { CitationPreview } from "./types";
@@ -18,7 +19,10 @@ export function CitationQASection({ citations }: CitationQASectionProps) {
         </p>
       </CardHeader>
       <CardContent className="space-y-4">
-        {citations.map((citation) => (
+        {citations.length === 0 ? (
+          <ReportSectionEmpty message="No citation previews yet for this client." />
+        ) : (
+          citations.map((citation) => (
           <div
             key={citation.id}
             className={cn(
@@ -43,7 +47,8 @@ export function CitationQASection({ citations }: CitationQASectionProps) {
               {citation.answer}
             </p>
           </div>
-        ))}
+        ))
+        )}
       </CardContent>
     </Card>
   );

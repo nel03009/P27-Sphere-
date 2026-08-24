@@ -20,8 +20,7 @@ async function fetchClient(clientId: string) {
     .maybeSingle();
 
   if (error || !data) {
-    const mock = getMockClientReport(clientId);
-    return { id: clientId, name: mock.clientName };
+    return null;
   }
 
   return data;
@@ -47,10 +46,19 @@ export default function ClientDetail() {
 
       {isLoading ? (
         <Skeleton className="h-40 w-full" />
+      ) : !client ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>Client not found</CardTitle>
+            <CardDescription>
+              No client matches ID {resolvedId}. It may have been removed or you may not have access.
+            </CardDescription>
+          </CardHeader>
+        </Card>
       ) : (
         <Card>
           <CardHeader>
-            <CardTitle>{client?.name ?? "Client"}</CardTitle>
+            <CardTitle>{client.name}</CardTitle>
             <CardDescription>Client ID: {resolvedId}</CardDescription>
           </CardHeader>
           <CardContent>

@@ -74,8 +74,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       setSession(data.session);
       setUser(data.session?.user ?? null);
-      await loadRole(data.session?.user ?? null);
-      setIsLoading(false);
+      // Role loads via onAuthStateChange (INITIAL_SESSION) — avoids duplicate user_roles fetch
+      if (!data.session) {
+        setIsLoading(false);
+      }
     };
 
     void initialize();

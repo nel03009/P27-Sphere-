@@ -80,6 +80,7 @@ export interface WeeklyDrummingSeries {
 export interface ClientReportData {
   clientId: string;
   clientName: string;
+  hasReportData: boolean;
   latest: SiteReportSnapshot;
   previous: SiteReportSnapshot | null;
   history: ScoreHistoryPoint[];

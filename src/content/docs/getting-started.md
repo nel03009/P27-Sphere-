@@ -8,4 +8,4 @@ Use the sidebar routes in the app to explore delivery workflows, client manageme
 
 ## Password protection
 
-This docs area is gated in development with `VITE_DOCS_PASSWORD` (default `p27`).
+This docs area requires `VITE_DOCS_PASSWORD` in your environment. There is no default password — set one before unlocking docs locally or in deployment.

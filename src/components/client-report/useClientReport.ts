@@ -15,6 +15,8 @@ import type {
   WeeklyDrummingSeries,
 } from "./types";
 
+const REPORT_STALE_TIME_MS = 5 * 60 * 1000;
+
 function mapReportRow(row: Record<string, unknown>): SiteReportSnapshot {
   return {
     id: String(row.id),
@@ -41,6 +43,45 @@ function buildDrivers(
   }));
 }
 
+function emptyReportSnapshot(clientId: string): SiteReportSnapshot {
+  return {
+    id: "empty",
+    clientId,
+    overallScore: 0,
+    coverage: 0,
+    shareOfVoice: 0,
+    sentiment: 0,
+    accuracy: 0,
+    scannedAt: new Date().toISOString(),
+    reportUrl: null,
+  };
+}
+
+function buildEmptyClientReport(
+  clientId: string,
+  clientName = "Client",
+): ClientReportData {
+  const latest = emptyReportSnapshot(clientId);
+
+  return {
+    clientId,
+    clientName,
+    hasReportData: false,
+    latest,
+    previous: null,
+    history: [],
+    drivers: [],
+    competitors: [],
+    citations: [],
+    recommendations: [],
+    drumming: {
+      weeklySeries: [],
+      activities: [],
+      platforms: [],
+    },
+  };
+}
+
 async function fetchClientReport(clientId: string): Promise<ClientReportData> {
   if (!isSupabaseConfigured || !supabase) {
     return getMockClientReport(clientId);
@@ -58,41 +99,48 @@ async function fetchClientReport(clientId: string): Promise<ClientReportData> {
       supabase.from("clients").select("id, name").eq("id", clientId).maybeSingle(),
       supabase
         .from("site_reports")
-        .select("*")
+        .select(
+          "id, client_id, overall_score, aeo_score, coverage, share_of_voice, sentiment, accuracy, scanned_at, created_at, report_url",
+        )
         .eq("client_id", clientId)
         .order("scanned_at", { ascending: false })
         .limit(24),
       supabase
         .from("report_competitors")
-        .select("*")
+        .select(
+          "id, name, overall_score, coverage, share_of_voice, sentiment, accuracy, is_client",
+        )
         .eq("client_id", clientId)
         .order("overall_score", { ascending: false }),
       supabase
         .from("report_citations")
-        .select("*")
+        .select("id, question, answer, cited, is_cited, source, platform, created_at")
         .eq("client_id", clientId)
         .order("created_at", { ascending: false })
         .limit(12),
       supabase
         .from("report_recommendations")
-        .select("*")
+        .select("id, title, description, priority, status, page_url")
         .eq("client_id", clientId)
         .order("priority", { ascending: true })
         .limit(20),
       supabase
         .from("drumming_activity")
-        .select("*")
+        .select(
+          "id, drummer_id, user_id, drummer_name, name, platform, type, posts, comments, engagements, last_active, created_at",
+        )
         .eq("client_id", clientId)
         .order("last_active", { ascending: false })
         .limit(100),
     ]);
 
+    const clientName = String(clientResult.data?.name ?? "Client");
     const reports = (reportsResult.data ?? []).map((row) =>
       mapReportRow(row as Record<string, unknown>)
     );
 
     if (reports.length === 0) {
-      return getMockClientReport(clientId);
+      return buildEmptyClientReport(clientId, clientName);
     }
 
     const latest = reports[0];
@@ -121,17 +169,6 @@ async function fetchClientReport(clientId: string): Promise<ClientReportData> {
         isClient: Boolean(row.is_client),
       })
     );
-
-    if (competitors.length === 0) {
-      return {
-        ...getMockClientReport(clientId),
-        clientId,
-        latest,
-        previous,
-        history,
-        drivers: buildDrivers(latest, previous),
-      };
-    }
 
     const citations: CitationPreview[] = (citationsResult.data ?? []).map(
       (row: Record<string, unknown>) => ({
@@ -190,26 +227,25 @@ async function fetchClientReport(clientId: string): Promise<ClientReportData> {
     const weeklySeries = Array.from(weeklyMap.values()).slice(-8);
     const platforms = Array.from(new Set(activities.map((a) => a.platform)));
 
-    const mock = getMockClientReport(clientId);
-
     return {
       clientId,
-      clientName: String(clientResult.data?.name ?? mock.clientName),
+      clientName,
+      hasReportData: true,
       latest,
       previous,
       history,
       drivers: buildDrivers(latest, previous),
       competitors,
-      citations: citations.length ? citations : mock.citations,
-      recommendations: recommendations.length ? recommendations : mock.recommendations,
+      citations,
+      recommendations,
       drumming: {
-        weeklySeries: weeklySeries.length ? weeklySeries : mock.drumming.weeklySeries,
-        activities: activities.length ? activities : mock.drumming.activities,
-        platforms: platforms.length ? platforms : mock.drumming.platforms,
+        weeklySeries,
+        activities,
+        platforms,
       },
     };
   } catch {
-    return getMockClientReport(clientId);
+    throw new Error("Failed to load client report");
   }
 }
 
@@ -255,5 +291,6 @@ export function useClientReport(clientId?: string) {
     queryKey: ["client-report", resolvedId],
     queryFn: () => fetchClientReport(resolvedId),
     enabled: Boolean(resolvedId),
+    staleTime: REPORT_STALE_TIME_MS,
   });
 }

@@ -15,8 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
-const DOCS_PASSWORD =
-  import.meta.env.VITE_DOCS_PASSWORD?.trim() || "p27";
+const DOCS_PASSWORD = import.meta.env.VITE_DOCS_PASSWORD?.trim();
 const DOCS_AUTH_KEY = "pearlsphere-docs-auth";
 
 const docModules = import.meta.glob("../content/docs/*.md", {
@@ -38,6 +37,7 @@ const docs = Object.entries(docModules)
 export default function Docs() {
   const { "*": splat } = useParams();
   const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
   const [isAuthorized, setIsAuthorized] = useState(
     () => sessionStorage.getItem(DOCS_AUTH_KEY) === "true",
   );
@@ -51,14 +51,37 @@ export default function Docs() {
   const handleUnlock = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (password === DOCS_PASSWORD) {
-      sessionStorage.setItem(DOCS_AUTH_KEY, "true");
-      setIsAuthorized(true);
+    if (!DOCS_PASSWORD) {
+      setError("Docs password is not configured.");
       return;
     }
 
+    if (password === DOCS_PASSWORD) {
+      sessionStorage.setItem(DOCS_AUTH_KEY, "true");
+      setIsAuthorized(true);
+      setError(null);
+      return;
+    }
+
+    setError("Incorrect password. Try again.");
     setPassword("");
   };
+
+  if (!DOCS_PASSWORD) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background px-4">
+        <Card className="w-full max-w-md">
+          <CardHeader>
+            <CardTitle>Docs unavailable</CardTitle>
+            <CardDescription>
+              Set <code className="text-xs">VITE_DOCS_PASSWORD</code> in your
+              environment to enable in-app documentation.
+            </CardDescription>
+          </CardHeader>
+        </Card>
+      </div>
+    );
+  }
 
   if (!isAuthorized) {
     return (
@@ -76,9 +99,16 @@ export default function Docs() {
                   id="docs-password"
                   type="password"
                   value={password}
-                  onChange={(event) => setPassword(event.target.value)}
+                  onChange={(event) => {
+                    setPassword(event.target.value);
+                    if (error) setError(null);
+                  }}
+                  aria-invalid={Boolean(error)}
                   required
                 />
+                {error ? (
+                  <p className="text-sm text-destructive" role="alert">{error}</p>
+                ) : null}
               </div>
               <Button className="w-full" type="submit">
                 Unlock docs
@@ -108,7 +138,7 @@ export default function Docs() {
                 className={cn(
                   "block rounded-md px-3 py-2 text-sm transition-colors",
                   doc.slug === activeDoc?.slug
-                    ? "bg-primary text-primary-foreground"
+                    ? "bg-sidebar-accent text-sidebar-accent-foreground"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground",
                 )}
               >
